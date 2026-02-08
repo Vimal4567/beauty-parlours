@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Gallery | THARANA Elite Bridal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background: #050505; 
+            color: #fff; 
+            overflow-x: hidden;
+        }
+
+        /* --- AMBIENT BACKGROUND --- */
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #050505 100%);
+            z-index: -2;
+        }
+
+        .glow-orb {
+            position: fixed;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+            top: -200px; left: -200px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gold);
+            text-decoration: none;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .back-btn:hover { transform: translateX(-5px); opacity: 0.8; }
+
+        .title-main { 
+            font-family: 'Playfair Display', serif; 
+            font-size: clamp(2.5rem, 6vw, 4rem); 
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        /* --- GLASS MASONRY GRID --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px 100px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-auto-rows: 400px;
+            gap: 25px;
+        }
+
+        .gallery-item {
+            position: relative;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .gallery-item.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Hover Overlay */
+        .item-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 30px;
+            opacity: 0;
+            transition: 0.4s;
+        }
+
+        .gallery-item:hover .item-overlay {
+            opacity: 1;
+        }
+
+        .item-overlay span {
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+        }
+
+        /* --- LIGHTBOX --- */
+        .lightbox {
+            display: none; position: fixed; z-index: 9999; inset: 0;
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(20px);
+            justify-content: center; align-items: center; padding: 40px;
+        }
+        .lightbox-img { 
+            max-width: 90%; max-height: 90vh; 
+            border-radius: 15px; 
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+        }
+        .close-lightbox {
+            position: absolute; top: 30px; right: 40px;
+            font-size: 35px; color: #fff; cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 20px 60px; }
+            .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-overlay"></div>
+<div class="glow-orb"></div>
+
+<header>
+    <a href="index.html" class="back-btn"><i class="fas fa-chevron-left"></i> Return Home</a>
+    <h1 class="title-main">Our Signature Work</h1>
+    <p style="color: #888; letter-spacing: 3px; text-transform: uppercase; font-size: 12px;">The Complete Collection</p>
+</header>
+
+<div class="container">
+    <div class="gallery-grid" id="galleryGrid">
+        </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <span class="close-lightbox" id="closeBtn">&times;</span>
+    <img src="" class="lightbox-img" id="lightboxImg">
+</div>
+
+<script>
+    // 1. Generate 20 Image Items
+    const grid = document.getElementById('galleryGrid');
+    const imageUrls = [
+        'https://images.unsplash.com/photo-1594465919760-441fe5908ab0?w=600',
+        'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=600',
+        'https://images.unsplash.com/photo-1512496011212-62b79928c2f5?w=600',
+        'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=600',
+        'https://images.unsplash.com/photo-1596462502278-27bfdc4033c8?w=600',
+        'https://images.unsplash.com/photo-1519415510236-855906a20bc2?w=600',
+        'https://images.unsplash.com/photo-1526045431048-f857369aba09?w=600',
+        'https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=600',
+        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600',
+        'https://images.unsplash.com/photo-1503910368127-b4428330756a?w=600',
+        'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600',
+        'https://images.unsplash.com/photo-1571513722275-4b41940f54b8?w=600',
+        'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=600',
+        'https://images.unsplash.com/photo-1595475207225-428b62bda831?w=600',
+        'https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=600',
+        'https://images.unsplash.com/photo-1457972851104-4fd469440be9?w=600',
+        'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600',
+        'https://images.unsplash.com/photo-1512203558265-fd555d378223?w=600',
+        'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?w=600',
+        'https://images.unsplash.com/photo-1522337060346-ef630550cf27?w=600'
+    ];
+
+    imageUrls.forEach((url, index) => {
+        const item = document.createElement('div');
+        item.className = 'gallery-item';
+        // Add a small delay for staggered animation
+        item.style.transitionDelay = `${(index % 4) * 0.1}s`;
+        
+        item.innerHTML = `
+            <img src="${url}" alt="Bridal Work ${index + 1}">
+            <div class="item-overlay">
+                <span>View Detail</span>
+            </div>
+        `;
+        
+        // Lightbox trigger
+        item.onclick = () => openLightbox(url);
+        grid.appendChild(item);
+    });
+
+    // 2. Intersection Observer for Scroll Animation
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('show');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.gallery-item').forEach(item => observer.observe(item));
+
+    // 3. Lightbox Functionality
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    
+    function openLightbox(src) {
+        lb.style.display = 'flex';
+        lbImg.src = src;
+    }
+
+    document.getElementById('closeBtn').onclick = () => lb.style.display = 'none';
+    lb.onclick = (e) => { if(e.target === lb) lb.style.display = 'none'; };
+
+</script>
+
+</body>
+</html>

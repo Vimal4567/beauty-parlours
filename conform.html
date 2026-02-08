@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tharana | Feedback & Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Poppins', sans-serif; background: #fdf8f8; } </style>
+</head>
+<body class="p-6">
+
+    <div class="max-w-2xl mx-auto space-y-8 pb-10">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-rose-50">
+            <div class="bg-rose-900 p-8 text-center text-white">
+                <i class="fas fa-check-circle text-4xl mb-3 text-rose-300"></i>
+                <h1 class="font-serif text-2xl">Submission Successful!</h1>
+                <p class="text-[10px] tracking-widest opacity-70 uppercase mt-1">Recorded in Tharana Database</p>
+            </div>
+            <div id="latestDisplay" class="p-8 grid grid-cols-2 gap-6 bg-rose-50/30">
+                </div>
+
+            <div style="display: flex; justify-content: center; align-items: center; height: 100px;">
+    <a href="index.html" 
+       style="text-decoration: none; 
+              background-color: #007bff; 
+              color: white; 
+              padding: 10px 20px; 
+              border-radius: 5px; 
+              font-family: Arial, sans-serif; 
+              font-weight: bold;">
+       Back To Page
+    </a>
+</div>
+        </div>
+
+        <div class="bg-white rounded-[2.5rem] p-8 shadow-xl border border-rose-100">
+            <div class="text-center mb-6">
+                <h2 class="font-serif text-2xl text-rose-900">Send Feedback</h2>
+                <p class="text-gray-400 text-[10px] uppercase tracking-widest">Connect with Owner via WhatsApp</p>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="text" id="fb_name" placeholder="Your Name" 
+                    class="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 focus:outline-rose-300">
+                
+                <textarea id="fb_message" placeholder="Describe your experience..." rows="3"
+                    class="w-full p-4 rounded-2xl bg-gray-50 border border-gray-100 focus:outline-rose-300"></textarea>
+
+                <button onclick="sendWhatsApp()" class="w-full bg-[#25D366] text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-all shadow-lg shadow-green-100">
+                    <i class="fab fa-whatsapp text-2xl"></i>
+                    SEND FEEDBACK TO OWNER
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="font-serif text-lg text-rose-900">Active History</h2>
+                <span class="text-[9px] bg-rose-100 text-rose-700 px-3 py-1 rounded-full uppercase font-bold">Live Sync</span>
+            </div>
+            <div id="historyList" class="space-y-3">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "/api";
+
+        // --- WHATSAPP LOGIC ---
+        function sendWhatsApp() {
+            const ownerNumber = "919842219948"; // Your specific number added
+            const name = document.getElementById('fb_name').value;
+            const msg = document.getElementById('fb_message').value;
+
+            if(!name || !msg) {
+                alert("Please enter your name and message!");
+                return;
+            }
+
+            // Creating the WhatsApp Message Template
+            const text = `*THARANA ELITE STUDIO FEEDBACK*%0A%0A` +
+                         `*From:* ${name}%0a` +
+                         `*Message:* ${msg}%0a%0a` +
+                         `_Sent via Tharana Booking Portal_`;
+
+            const whatsappUrl = `https://wa.me/${ownerNumber}?text=${text}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // --- FETCH DATA ---
+        async function loadPage() {
+            try {
+                // Get Latest
+                const resLat = await fetch(`${API}/latest-booking`);
+                const jsonLat = await resLat.json();
+                if(jsonLat.data) {
+                    const d = jsonLat.data;
+                    document.getElementById('latestDisplay').innerHTML = `
+                        <div><p class="text-[9px] uppercase text-rose-400 font-bold">Client</p><p class="font-semibold text-rose-900">${d.name}</p></div>
+                        <div><p class="text-[9px] uppercase text-rose-400 font-bold">Service</p><p class="font-semibold text-rose-900">${d.service}</p></div>
+                        <div><p class="text-[9px] uppercase text-rose-400 font-bold">Date</p><p class="font-semibold text-rose-900">${d.date}</p></div>
+                        <div><p class="text-[9px] uppercase text-rose-400 font-bold">Price</p><p class="font-bold text-rose-900">₹${d.price}</p></div>
+                    `;
+                    document.getElementById('fb_name').value = d.name; // Auto-fill name
+                }
+
+                // Get All History
+                const resHis = await fetch(`${API}/all-bookings`);
+                const jsonHis = await resHis.json();
+                const list = document.getElementById('historyList');
+                list.innerHTML = jsonHis.data.map(item => `
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <div>
+                            <p class="font-bold text-sm text-gray-700">${item.name}</p>
+                            <p class="text-[10px] text-gray-400">${item.service} | ${item.date}</p>
+                        </div>
+                        <button onclick="finishTask('${item._id}')" class="text-rose-500 text-[10px] font-bold uppercase hover:bg-rose-50 px-3 py-1 rounded-lg transition">Finish</button>
+                    </div>
+                `).join('');
+            } catch (err) { console.error("Data Load Error:", err); }
+        }
+
+        async function finishTask(id) {
+            if(confirm("Mark appointment as finished and delete?")) {
+                await fetch(`${API}/book/${id}`, { method: 'DELETE' });
+                loadPage(); // Refresh
+            }
+        }
+
+        window.onload = loadPage;
+    </script>
+</body>
+</html>
